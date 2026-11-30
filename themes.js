@@ -132,7 +132,14 @@
       "2026-11-27-manchette": ["echauffement"],
       "2026-11-27-exo1": ["defense"],
       "2026-11-27-exo2": ["attaque", "defense"],
-      "2026-11-27-exo3": ["opposition", "systeme"]
+      "2026-11-27-exo3": ["opposition", "systeme"],
+
+      "reception-p1": ["systeme", "service"],
+      "reception-p6": ["systeme", "service"],
+      "reception-p5": ["systeme", "service"],
+      "reception-p4": ["systeme", "service"],
+      "reception-p3": ["systeme", "service"],
+      "reception-p2": ["systeme", "service"]
     }
   };
 })();

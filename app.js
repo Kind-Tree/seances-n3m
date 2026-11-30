@@ -2,7 +2,8 @@
 (function () {
   "use strict";
 
-  const seances = N3M.seances.slice().sort((a, b) => (a.id < b.id ? 1 : -1)); // la plus récente d'abord
+  // La plus récente d'abord ; les fiches permanentes (sans date, comme le système de réception) à la fin.
+  const seances = N3M.seances.slice().sort((a, b) => (!a.permanent !== !b.permanent ? (a.permanent ? 1 : -1) : a.id < b.id ? 1 : -1));
   const $ = (id) => document.getElementById(id);
   const svg = $("terrain");
   const ICONE_LIRE = "M7 4.5v15l12.5-7.5z";
@@ -57,7 +58,7 @@
   function remplirSeances() {
     const sel = $("choixSeance");
     seances.forEach((s) => {
-      sel.appendChild(creer("option", { value: s.id, texte: s.jour + " " + s.date + " · " + s.joueurs + " joueurs" }));
+      sel.appendChild(creer("option", { value: s.id, texte: s.permanent ? s.nom : s.jour + " " + s.date + " · " + s.joueurs + " joueurs" }));
     });
   }
 
@@ -212,7 +213,7 @@
         (g[b.titre] = g[b.titre] || []).push({ s: s, b: b });
       });
     }));
-    $("repertoireIntro").textContent = Object.keys(titres).length + " exercices, tirés de " + seances.length + " séances. Un exercice repris d'une séance à l'autre apparaît une seule fois, avec ses dates ; il peut figurer dans deux thèmes. Touchez une date pour ouvrir l'exercice.";
+    $("repertoireIntro").textContent = Object.keys(titres).length + " exercices, tirés de " + seances.filter((s) => !s.permanent).length + " séances et du système de jeu. Un exercice repris d'une séance à l'autre apparaît une seule fois, avec ses dates ; il peut figurer dans deux thèmes. Touchez une date pour ouvrir l'exercice.";
     const zone = $("themes");
     vider(zone);
     T.liste.concat([["a-classer", "À classer"]]).forEach((theme) => {
@@ -224,8 +225,8 @@
         g[titre].forEach((x) => {
           const lien = creer("a", {
             href: "#" + x.s.id + "-" + x.b.id,
-            texte: x.s.date.slice(0, 5) + x.s.date.slice(10),
-            title: x.s.jour + " " + x.s.date + (x.b.n ? " · " + x.b.n : "")
+            texte: x.s.permanent ? "ouvrir" : x.s.date.slice(0, 5) + x.s.date.slice(10),
+            title: (x.s.permanent ? x.s.nom : x.s.jour + " " + x.s.date) + (x.b.n ? " · " + x.b.n : "")
           });
           lien.addEventListener("click", () => {
             basculerRepertoire(false);
