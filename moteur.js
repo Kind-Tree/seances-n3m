@@ -113,7 +113,7 @@
     this.vue = typeof v === "string" ? VUES[v] : v;
     return this;
   };
-  // Pion joueur. eq : "a" (orange), "b" (blanc), "c" (gris). Options : lib (libéro), nom, face (angle), sens.
+  // Pion joueur. eq : "a" (orange), "b" (blanc), "c" (gris). Options : lib (libéro), nom (sous le pion), nomHaut (nom au-dessus), face (angle), sens.
   Scene.prototype.j = function (id, pos, label, eq, o) {
     if (this.joueurs[id]) throw new Error("Joueur déjà défini : " + id);
     this.joueurs[id] = avec({ id: id, x: pos[0], y: pos[1], t: label == null ? "" : String(label), eq: eq || "a" }, o);
@@ -616,7 +616,7 @@
       const txt = el("text", { "text-anchor": "middle", dy: "0.35em", "font-size": (j.t.length > 1 ? 0.6 : 0.74) * U }, grp);
       txt.textContent = j.t;
       if (j.nom) {
-        const nom = el("text", { class: "nom", "text-anchor": "middle", y: R + 0.44 * U, "font-size": 0.4 * U }, grp);
+        const nom = el("text", { class: "nom", "text-anchor": "middle", y: j.nomHaut ? -(R + 0.14 * U) : R + 0.44 * U, "font-size": 0.4 * U }, grp);
         nom.textContent = j.nom;
       }
       self.pions[id] = { n: grp, nez: nez };

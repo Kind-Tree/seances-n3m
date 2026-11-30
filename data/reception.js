@@ -35,8 +35,12 @@
       valider: o.valider,
       scene: function (s) {
         s.cadre(VUE);
+        // Noms tapés dans la page (gardés sur l'appareil) : sous le pion, ou au-dessus pour le central
+        // et RA1, qui se retrouvent collés à un autre joueur (au départ en P1, au filet à l'arrivée).
+        const noms = (N3M.noms && N3M.noms.reception) || {};
         ["p", "po", "c", "ra1", "ra2", "l"].forEach((r) => {
-          s.j(r, o.dep[r], r === "c" ? o.central : ETIQUETTES[r], "a", r === "l" ? { lib: true } : null);
+          const nom = noms[r === "c" ? o.central.toLowerCase() : r];
+          s.j(r, o.dep[r], r === "c" ? o.central : ETIQUETTES[r], "a", Object.assign(r === "l" ? { lib: true } : {}, nom ? { nom: nom, nomHaut: r === "c" || r === "ra1" } : {}));
         });
         s.ballon("b");
         s.etape("Placement de réception", o.placement, [W(0.8)]);
@@ -59,6 +63,8 @@
     id: "reception",
     nom: "Système de réception (P1 à P6)",
     permanent: true,
+    // Rôles dont le nom peut être tapé dans la page ; aucun nom n'est écrit ici.
+    roles: [["p", "Passeur (P)"], ["po", "Pointu (Po)"], ["c1", "Central 1 (C1)"], ["c2", "Central 2 (C2)"], ["ra1", "Récep-attaque 1 (RA1)"], ["ra2", "Récep-attaque 2 (RA2)"], ["l", "Libéro (L)"]],
     axes: ["Placement au service adverse", "Sorties d'attaque dans chaque rotation"],
     note: "réception à trois (RA1, RA2, libéro) ; le libéro remplace le central arrière.",
     blocs: [

@@ -89,6 +89,12 @@
   .etiquette { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texte-doux); }
   select { min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--texte); border-radius: 6px; background: var(--fond); }
   #choixSeance { flex: 1; min-width: 0; font-weight: 700; }
+  .joueurs { margin-top: 10px; padding: 8px 12px; border: 1.5px solid var(--filet); border-radius: 6px; }
+  .joueurs summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+  .joueurs .intro { margin: 6px 0 10px; font-size: 14px; color: var(--texte-doux); }
+  .joueurs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; margin-bottom: 12px; }
+  .joueurs-grille label { display: grid; gap: 4px; font-size: 13px; color: var(--texte-doux); }
+  .joueurs-grille input { min-height: 44px; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--texte); border-radius: 6px; background: var(--fond); color: var(--texte); }
   .axes { margin: 0; font-size: 14px; color: var(--texte-doux); }
   .axes b { color: var(--texte); }
 
@@ -286,6 +292,12 @@
       <button class="bascule" id="ouvrirRepertoire" type="button" aria-expanded="false" aria-controls="repertoire">Répertoire par thème</button>
     </div>
     <p class="axes" id="axes"></p>
+    <details class="joueurs" id="joueurs" hidden>
+      <summary>Noms des joueurs</summary>
+      <p class="intro">Tapez un nom par rôle : il s'affiche sous le pion. Les noms restent sur cet appareil, ils ne sont ni envoyés ni publiés.</p>
+      <div class="joueurs-grille" id="joueursGrille"></div>
+      <button class="bascule" id="joueursEffacer" type="button">Effacer les noms</button>
+    </details>
   </section>
 
   <section class="bloc repertoire" id="repertoire" aria-label="Répertoire des exercices par thème" hidden>

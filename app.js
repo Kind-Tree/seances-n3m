@@ -54,6 +54,37 @@
     return null;
   }
 
+  // ----- Noms des joueurs -----
+  // Pour une fiche qui déclare des rôles (s.roles). Les noms sont tapés dans la page et gardés sur l'appareil
+  // (localStorage) : jamais dans le code, jamais publiés. La scène les lit dans N3M.noms[<séance>].
+  N3M.noms = {};
+  const cleNoms = (s) => "n3m-noms-" + s.id;
+  function lireNoms(s) {
+    try { return JSON.parse(localStorage.getItem(cleNoms(s)) || "{}") || {}; } catch (erreur) { return {}; }
+  }
+  function remplirJoueurs(s) {
+    $("joueurs").hidden = !s.roles;
+    const grille = $("joueursGrille");
+    vider(grille);
+    if (!s.roles) return;
+    const noms = N3M.noms[s.id] || {};
+    s.roles.forEach((r) => {
+      const champ = creer("input", { type: "text", maxlength: "12", autocomplete: "off", "data-role": r[0] });
+      champ.value = noms[r[0]] || "";
+      grille.appendChild(creer("label", null, [r[1], champ]));
+    });
+  }
+  function enregistrerNoms() {
+    const noms = {};
+    Array.prototype.forEach.call($("joueursGrille").querySelectorAll("input"), (c) => {
+      const v = c.value.trim();
+      if (v) noms[c.getAttribute("data-role")] = v;
+    });
+    N3M.noms[seance.id] = noms;
+    try { localStorage.setItem(cleNoms(seance), JSON.stringify(noms)); } catch (erreur) { /* stockage indisponible */ }
+    choisirBloc(bloc, false);
+  }
+
   // ----- Séance -----
   function remplirSeances() {
     const sel = $("choixSeance");
@@ -72,6 +103,7 @@
       axes.appendChild(document.createTextNode(s.axes.join(" · ")));
     }
     if (s.note) axes.appendChild(creer("span", { texte: (s.axes && s.axes.length ? " — " : "") + s.note }));
+    remplirJoueurs(s);
     const prog = $("programme");
     vider(prog);
     s.blocs.forEach((x, i) => {
@@ -299,6 +331,11 @@
     choisirSeance(seances.find((s) => s.id === ev.target.value), null, true);
   });
   $("ouvrirRepertoire").addEventListener("click", () => basculerRepertoire($("repertoire").hidden));
+  $("joueursGrille").addEventListener("change", enregistrerNoms);
+  $("joueursEffacer").addEventListener("click", () => {
+    Array.prototype.forEach.call($("joueursGrille").querySelectorAll("input"), (c) => { c.value = ""; });
+    enregistrerNoms();
+  });
   $("modeCoach").addEventListener("change", (ev) => {
     try { localStorage.setItem("n3m-coach", ev.target.checked ? "1" : "0"); } catch (erreur) { /* stockage indisponible */ }
     Array.prototype.forEach.call(document.querySelectorAll(".valider"), (n) => { n.hidden = !ev.target.checked; });
@@ -339,6 +376,7 @@
     $("exoTitre").textContent = "Aucune séance chargée";
     return;
   }
+  seances.forEach((s) => { if (s.roles) N3M.noms[s.id] = lireNoms(s); });
   remplirSeances();
   construireRepertoire();
   const depart = lireAncre();
