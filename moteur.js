@@ -159,6 +159,11 @@
     this.zones[id] = avec({ id: id, forme: forme, on: true }, o);
     return this;
   };
+  // Temps de lecture laissé à chaque étape : 1 = normal, 0.7 = pauses plus courtes entre les étapes.
+  Scene.prototype.rythme = function (k) {
+    this._rythme = k;
+    return this;
+  };
   Scene.prototype.chapitre = function (nom) {
     this._chapitre = nom;
     return this;
@@ -316,7 +321,7 @@
     sc.etapes.forEach((e, i) => {
       e.t0 = t;
       e.fin = planifier(e.arbre, t + AMORCE, i);
-      const lecture = 0.8 + 0.042 * (e.titre.length + e.texte.length);
+      const lecture = (0.8 + 0.042 * (e.titre.length + e.texte.length)) * (sc._rythme || 1);
       e.t1 = Math.max(e.fin + TENUE, t + lecture);
       t = e.t1;
     });
@@ -613,7 +618,7 @@
       }
       if (j.eq === "coach") el("rect", { x: -R, y: -R, width: 2 * R, height: 2 * R, rx: 0.16 * U, class: "corps" }, grp);
       else el("circle", { r: R, class: "corps" }, grp);
-      const txt = el("text", { "text-anchor": "middle", dy: "0.35em", "font-size": (j.t.length > 1 ? 0.6 : 0.74) * U }, grp);
+      const txt = el("text", { "text-anchor": "middle", dy: "0.35em", "font-size": (j.t.length > 2 ? 0.5 :j.t.length > 1 ? 0.6 : 0.74) * U }, grp);
       txt.textContent = j.t;
       if (j.nom) {
         const nom = el("text", { class: "nom", "text-anchor": "middle", y: j.nomHaut ? -(R + 0.14 * U) : R + 0.44 * U, "font-size": 0.4 * U }, grp);

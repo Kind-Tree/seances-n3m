@@ -18,10 +18,23 @@
   const DEVANT_3M = [-2.8, 4.0];     // le central contourne par l'avant de la ligne des 3 m
 
   const ETIQUETTES = { p: "P", po: "Po", ra1: "RA1", ra2: "RA2", l: "L" };
+  // Les six postes, comme au service, et l'ordre de rotation à partir du passeur.
+  const POSTES = { 1: [-7.0, 7.3], 2: [-1.7, 7.3], 3: [-1.7, 4.5], 4: [-1.7, 1.7], 5: [-7.0, 1.7], 6: [-7.3, 4.5] };
+  const ORDRE = ["p", "ra1", "c1", "po", "ra2", "c2"];
+  // Poste de chaque pion quand le passeur est au poste n ; le libéro tient le poste du central arrière.
+  function postes(n, central) {
+    const r = {};
+    ORDRE.forEach((role, k) => {
+      const pt = POSTES[((n - 1 + k) % 6) + 1];
+      if (role === "c1" || role === "c2") r[role.toUpperCase() === central ? "c" : "l"] = pt;
+      else r[role] = pt;
+    });
+    return r;
+  }
   const chemin = (id, pts) => pts.map((pt) => M(id, pt));
 
   /* o.poste : poste du passeur ; o.central : "C1" ou "C2" (celui qui est à l'avant) ;
-     o.dep : placement de réception par rôle ; o.passeur : trajet du passeur ;
+     les pions partent de leur poste (comme au service), puis vont à o.dep : placement de réception par rôle ; o.passeur : trajet du passeur ;
      o.courses : trajets des attaquants ; o.options : [rôle, étiquette de la passe]. */
   function rotation(o) {
     return {
@@ -38,19 +51,26 @@
         // Noms tapés dans la page (gardés sur l'appareil) : sous le pion, ou au-dessus pour le central
         // et RA1, qui se retrouvent collés à un autre joueur (au départ en P1, au filet à l'arrivée).
         const noms = (N3M.noms && N3M.noms.reception) || {};
-        ["p", "po", "c", "ra1", "ra2", "l"].forEach((r) => {
+        const ROLES = ["p", "po", "c", "ra1", "ra2", "l"];
+        const base = postes(o.poste, o.central);
+        ROLES.forEach((r) => {
           const nom = noms[r === "c" ? o.central.toLowerCase() : r];
-          s.j(r, o.dep[r], r === "c" ? o.central : ETIQUETTES[r], "a", Object.assign(r === "l" ? { lib: true } : {}, nom ? { nom: nom, nomHaut: r === "c" || r === "ra1" } : {}));
+          s.j(r, base[r], r === "c" ? o.central : ETIQUETTES[r], "a", Object.assign(r === "l" ? { lib: true } : {}, nom ? { nom: nom, nomHaut: r === "c" || r === "ra1" } : {}));
         });
         s.ballon("b");
-        s.etape("Placement de réception", o.placement, [W(0.8)]);
+        s.rythme(0.7);   // pauses de lecture raccourcies : les quatre étapes s'enchaînent sans traîner
+        s.etape("Les postes, comme au service", "Chacun à son poste, passeur en " + o.poste + ".", [W(0.4)]);
+        s.etape("Placement de réception", o.placement, [
+          P.apply(null, ROLES.map((r) => M(r, o.dep[r]))),
+          W(0.3)
+        ]);
         s.etape("Service adverse", o.service, [
           A("b", [2.2, 4.5]),
           P(B("b", "l", "service"), chemin("p", o.passeur))
         ]);
         s.etape("Réception et sorties d'attaque", o.sorties, [
           P.apply(null, [B("b", "p", "recep", { tenu: true })].concat(Object.keys(o.courses).map((r) => chemin(r, o.courses[r])))),
-          P.apply(null, o.options.map((x) => FL("p", x[0], x[1])).concat([W(2.4)]))
+          P.apply(null, o.options.map((x) => FL("p", x[0], x[1])).concat([W(1.6)]))
         ]);
       }
     };
