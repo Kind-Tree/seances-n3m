@@ -24,6 +24,7 @@
   const AMORCE = 0.45;      // temps laissé pour lire avant la première action d'une étape
   const TENUE = 0.8;        // arrêt sur image après la dernière action d'une étape
   const CADENCE = 1.8;      // rythme de lecture à la vitesse x1 de l'interface (1 = temps réel de la scène)
+  const RYTHME = 0.7;       // pauses de lecture entre les étapes, pour toutes les scènes (celui de la réception, depuis le 02/12)
 
   const VUES = {
     tout: { x0: -11.8, x1: 11.8, y0: -2.2, y1: 11.2 },
@@ -159,7 +160,7 @@
     this.zones[id] = avec({ id: id, forme: forme, on: true }, o);
     return this;
   };
-  // Temps de lecture laissé à chaque étape : 1 = normal, 0.7 = pauses plus courtes entre les étapes.
+  // Temps de lecture laissé à chaque étape : 1 = long, 0.7 = valeur par défaut (RYTHME).
   Scene.prototype.rythme = function (k) {
     this._rythme = k;
     return this;
@@ -321,7 +322,7 @@
     sc.etapes.forEach((e, i) => {
       e.t0 = t;
       e.fin = planifier(e.arbre, t + AMORCE, i);
-      const lecture = (0.8 + 0.042 * (e.titre.length + e.texte.length)) * (sc._rythme || 1);
+      const lecture = (0.8 + 0.042 * (e.titre.length + e.texte.length)) * (sc._rythme || RYTHME);
       e.t1 = Math.max(e.fin + TENUE, t + lecture);
       t = e.t1;
     });
