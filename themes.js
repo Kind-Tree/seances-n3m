@@ -134,6 +134,13 @@
       "2026-11-27-exo2": ["attaque", "defense"],
       "2026-11-27-exo3": ["opposition", "systeme"],
 
+      "2026-12-02-manchette": ["echauffement"],
+      "2026-12-02-exo1": ["defense", "attaque"],
+      "2026-12-02-exo2": ["service"],
+      "2026-12-02-exo3": ["attaque", "bloc"],
+      "2026-12-02-exo4": ["opposition"],
+      "2026-12-02-exo4-ballons": ["opposition", "systeme"],
+
       "reception-p1": ["systeme", "service"],
       "reception-p6": ["systeme", "service"],
       "reception-p5": ["systeme", "service"],
