@@ -23,7 +23,7 @@
   const COURSE = 4.4;       // vitesse de course, en m/s à la vitesse x1
   const AMORCE = 0.45;      // temps laissé pour lire avant la première action d'une étape
   const TENUE = 0.8;        // arrêt sur image après la dernière action d'une étape
-  const CADENCE = 1.8;      // rythme de lecture à la vitesse x1 de l'interface (1 = temps réel de la scène)
+  const CADENCE = 2.3;      // rythme de lecture à la vitesse x1 de l'interface (1 = temps réel de la scène)
   const RYTHME = 0.7;       // pauses de lecture entre les étapes, pour toutes les scènes (celui de la réception, depuis le 02/12)
 
   const VUES = {
