@@ -142,80 +142,24 @@
   };
 
   /* ---------- Exo 3 : chauffe d'attaque face au bloc ---------- */
-  const chauffe = {
-    id: "exo3",
-    n: "Exo 3",
-    titre: "Chauffe d'attaque bloc",
-    dispositif: "d'un côté 1 passeur, 1 libéro, 2 R4 dont 1 en attente, 1 pointu. Le reste en formation de bloc en face, un coach à l'extérieur du terrain.",
-    texte: [
-      "1 · Le coach envoie des ballons sur le libéro, qui envoie des relances en continu sur le passeur. Le passeur commence par une passe en 4 : en face, pointu + central bloquent.",
-      "2 · Le pointu passe en attente en face. Le coach envoie un ballon sur le libéro juste après l'attaque du R4 pour que le passeur fasse une passe en 2 : bloc R4 + central.",
-      "3 · Le R4 passe en attente en face après son attaque, etc. Les attaquants vont côté bloc après leur attaque, les bloqueurs vont à l'attaque après leur bloc. Tant qu'il y a des ballons dans le caddie, on continue (ramasseurs si plusieurs passeurs, par exemple)."
-    ],
-    plus: [
-      ["Bloc", "bloc à 2 fermé, le central vient coller l'aile."],
-      ["Compter", "attaques gagnées et contres par caddie, record à battre."]
-    ],
-    valider: "Les prénoms de la fiche (qui joue où) ne sont pas repris : la page est publique. Ma lecture : « le pointu passe en attente en face » = le pointu qui vient de bloquer passe côté attaque. Le central reste au bloc tout le temps ; les autres tournent entre attaque et bloc. À corriger si le central tourne aussi.",
-    scene: function (s) {
-      s.coach("co", [-10.3, 4.5]);
-      s.caddie(-10.3, 6.0);
-      s.j("p", EX.REP.passeur, "P", "a");
-      s.j("l", [-5.8, 4.5], "L", "a", { lib: true });
-      s.j("r4", [-3.6, 1.0], "R4", "a");
-      s.j("r4w", [-4.2, -0.9], "R4", "a");
-      s.j("po", [-3.4, 8.2], "Po", "a");
-      s.j("bpo", [0.8, 1.7], "Po", "b");
-      s.j("bc", [0.8, 4.5], "C", "b");
-      s.j("br", [0.8, 7.3], "R4", "b");
-      [2.4, 3.8, 5.2, 6.6].forEach((y, i) => s.j("bw" + i, [5.8, y], "", "c", { nom: i === 1 ? "attente" : "" }));
-      s.ballon("x1", "co").ballon("x2", null).ballon("x3", null);
-
-      s.etape("Mise en place", "D'un côté : passeur, libéro, 2 R4 dont 1 en attente, 1 pointu. En face, le reste en formation de bloc. Le coach est à l'extérieur, avec le caddie.", [W(0.6)]);
-      s.chapitre("1 · Passe en 4");
-      s.etape("Relances en continu", "Le coach envoie le ballon sur le libéro, qui relance sur le passeur.", [
-        B("x1", "l", "relance"), B("x1", "p", "recep")
-      ]);
-      s.etape("Pointu + central bloquent", "Le passeur commence par une passe en 4. En face, le pointu et le central bloquent : bloc à 2 fermé, le central vient coller l'aile.", [
-        P(M("r4", [-0.9, 1.35], { d: 0.95 }), B("x1", "r4", "passe"), M("bc", [0.8, 2.6], { d: 0.8, delai: 0.25 }), M("bpo", [0.8, 1.3], { d: 0.4, delai: 0.3 })),
-        S("r4"), BL(["bpo", "bc"]),
-        B("x1", [6.8, 1.4], "attaque", { sol: true }), PT([6.8, 1.4], "Gagnée !")
-      ]);
-      s.chapitre("2 · Passe en 2");
-      s.etape("Le pointu passe en face", "Le pointu qui a bloqué passe en attente côté attaque. Juste après l'attaque du R4, le coach envoie le ballon suivant sur le libéro.", [
-        X("x1"),
-        P(
-          [M("bpo", [1.6, 2.0], { d: 0.5 }), M("bpo", [1.6, 9.6], { d: 1.4 }), M("bpo", [-0.3, 9.7], { d: 0.5 }), M("bpo", [-4.2, 9.9], { d: 0.9 })],
-          [A("x2", "co"), W(0.3), B("x2", "l", "relance"), B("x2", "p", "recep")]
-        )
-      ]);
-      s.etape("R4 + central bloquent", "Passe en 2 : en face, le R4 et le central bloquent.", [
-        P(M("po", [-0.9, 7.65], { d: 0.95 }), B("x2", "po", "passe"), M("bc", [0.8, 6.4], { d: 0.8, delai: 0.25 }), M("br", [0.8, 7.75], { d: 0.4, delai: 0.3 })),
-        S("po"), BL(["bc", "br"]),
-        B("x2", [0.2, 7.7], "attaque", { d: 0.2 }), B("x2", [-2.6, 7.0], "bidouille", { sol: true }), PT([-2.6, 7.0], "Contre !")
-      ]);
-      s.chapitre("3 · Ça tourne");
-      s.etape("Attaquants au bloc, bloqueurs à l'attaque", "Après leur attaque, le R4 et le pointu passent côté bloc ; le R4 qui a bloqué passe côté attaque. Les joueurs en attente prennent les places libres.", [
-        X("x2"),
-        P(
-          [M("r4", [0.4, 0.0], { d: 0.6 }), M("r4", [5.8, 1.0], { d: 1.0 })],
-          [M("po", [0.4, 8.8], { d: 0.6, delai: 0.2 }), M("po", [5.8, 8.0], { d: 1.0 })],
-          [W(0.8), M("br", [1.6, 7.75], { d: 0.3 }), M("br", [1.6, -0.7], { d: 1.4 }), M("br", [-0.3, -0.8], { d: 0.4 }), M("br", [-4.2, -0.9], { d: 0.8 })],
-          M("r4w", [-3.6, 1.0], { d: 0.6 }),
-          M("bpo", [-3.4, 8.2], { d: 0.7, delai: 0.6 }),
-          M("bc", [0.8, 4.5], { d: 0.6 }),
-          M("bw0", [0.8, 1.7], { d: 1.0, delai: 0.9 }),
-          M("bw3", [0.8, 7.3], { d: 1.0, delai: 1.2 })
-        )
-      ]);
-      s.etape("Et ça repart", "Nouveau R4 face à de nouveaux bloqueurs. Tant qu'il y a des ballons dans le caddie, on continue. On compte attaques gagnées et contres.", [
-        A("x3", "co"), W(0.3), B("x3", "l", "relance"), B("x3", "p", "recep"),
-        P(M("r4w", [-0.9, 1.35], { d: 0.95 }), B("x3", "r4w", "passe"), M("bc", [0.8, 2.6], { d: 0.8, delai: 0.25 }), M("bw0", [0.8, 1.3], { d: 0.4, delai: 0.3 })),
-        S("r4w"), BL(["bw0", "bc"]),
-        B("x3", [0.2, 1.4], "attaque", { d: 0.2 }), B("x3", [-2.4, 2.2], "bidouille", { sol: true }), PT([-2.4, 2.2], "Contre !")
-      ]);
+  const chauffe = EX.chauffeBloc({
+    bloc: {
+      id: "exo3",
+      n: "Exo 3",
+      titre: "Chauffe d'attaque bloc",
+      dispositif: "d'un côté 1 passeur, 1 libéro, 2 R4 dont 1 en attente, 1 pointu. Le reste en formation de bloc en face, un coach à l'extérieur du terrain.",
+      texte: [
+        "1 · Le coach envoie des ballons sur le libéro, qui envoie des relances en continu sur le passeur. Le passeur commence par une passe en 4 : en face, pointu + central bloquent.",
+        "2 · Le pointu passe en attente en face. Le coach envoie un ballon sur le libéro juste après l'attaque du R4 pour que le passeur fasse une passe en 2 : bloc R4 + central.",
+        "3 · Le R4 passe en attente en face après son attaque, etc. Les attaquants vont côté bloc après leur attaque, les bloqueurs vont à l'attaque après leur bloc. Tant qu'il y a des ballons dans le caddie, on continue (ramasseurs si plusieurs passeurs, par exemple)."
+      ],
+      plus: [
+        ["Bloc", "bloc à 2 fermé, le central vient coller l'aile."],
+        ["Compter", "attaques gagnées et contres par caddie, record à battre."]
+      ],
+      valider: "Les prénoms de la fiche (qui joue où) ne sont pas repris : la page est publique. Ma lecture : « le pointu passe en attente en face » = le pointu qui vient de bloquer passe côté attaque. Le central reste au bloc tout le temps ; les autres tournent entre attaque et bloc. À corriger si le central tourne aussi."
     }
-  };
+  });
 
   /* ---------- Exo 4 : opposition dirigée à 2 ballons ---------- */
   const opposition = {

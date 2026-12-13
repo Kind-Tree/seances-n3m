@@ -617,7 +617,203 @@
     s.etape(o.fin[0], o.fin[1], [X(prec), P(T.vers("base"), six.vers("base")), W(0.4)]);
   }
 
+  /* ---------- Chauffe d'attaque face au bloc (02/12, 04/12) : passe en 4 puis en 2, les attaquants passent au bloc et inversement ---------- */
+  function chauffeBloc(o) {
+    o = o || {};
+    return Object.assign({
+      id: "chauffe-bloc",
+      n: "Exo",
+      titre: "Chauffe d'attaque bloc",
+      dispositif: "d'un côté 1 passeur, 1 libéro, 2 R4 dont 1 en attente, 1 pointu. Le reste en formation de bloc en face, un coach à l'extérieur du terrain.",
+      scene: function (s) {
+        s.coach("co", [-10.3, 4.5]);
+        s.caddie(-10.3, 6.0);
+        s.j("p", REP.passeur, "P", "a");
+        s.j("l", [-5.8, 4.5], "L", "a", { lib: true });
+        s.j("r4", [-3.6, 1.0], "R4", "a");
+        s.j("r4w", [-4.2, -0.9], "R4", "a");
+        s.j("po", [-3.4, 8.2], "Po", "a");
+        s.j("bpo", [0.8, 1.7], "Po", "b");
+        s.j("bc", [0.8, 4.5], "C", "b");
+        s.j("br", [0.8, 7.3], "R4", "b");
+        [2.4, 3.8, 5.2, 6.6].forEach((y, i) => s.j("bw" + i, [5.8, y], "", "c", { nom: i === 1 ? "attente" : "" }));
+        s.ballon("x1", "co").ballon("x2", null).ballon("x3", null);
+
+        s.etape("Mise en place", "D'un côté : passeur, libéro, 2 R4 dont 1 en attente, 1 pointu. En face, le reste en formation de bloc. Le coach est à l'extérieur, avec le caddie.", [W(0.6)]);
+        s.chapitre("1 · Passe en 4");
+        s.etape("Relances en continu", "Le coach envoie le ballon sur le libéro, qui relance sur le passeur.", [
+          B("x1", "l", "relance"), B("x1", "p", "recep")
+        ]);
+        s.etape("Pointu + central bloquent", "Le passeur commence par une passe en 4. En face, le pointu et le central bloquent : bloc à 2 fermé, le central vient coller l'aile.", [
+          P(M("r4", [-0.9, 1.35], { d: 0.95 }), B("x1", "r4", "passe"), M("bc", [0.8, 2.6], { d: 0.8, delai: 0.25 }), M("bpo", [0.8, 1.3], { d: 0.4, delai: 0.3 })),
+          S("r4"), BL(["bpo", "bc"]),
+          B("x1", [6.8, 1.4], "attaque", { sol: true }), PT([6.8, 1.4], "Gagnée !")
+        ]);
+        s.chapitre("2 · Passe en 2");
+        s.etape("Le pointu passe en face", "Le pointu qui a bloqué passe en attente côté attaque. Juste après l'attaque du R4, le coach envoie le ballon suivant sur le libéro.", [
+          X("x1"),
+          P(
+            [M("bpo", [1.6, 2.0], { d: 0.5 }), M("bpo", [1.6, 9.6], { d: 1.4 }), M("bpo", [-0.3, 9.7], { d: 0.5 }), M("bpo", [-4.2, 9.9], { d: 0.9 })],
+            [A("x2", "co"), W(0.3), B("x2", "l", "relance"), B("x2", "p", "recep")]
+          )
+        ]);
+        s.etape("R4 + central bloquent", "Passe en 2 : en face, le R4 et le central bloquent.", [
+          P(M("po", [-0.9, 7.65], { d: 0.95 }), B("x2", "po", "passe"), M("bc", [0.8, 6.4], { d: 0.8, delai: 0.25 }), M("br", [0.8, 7.75], { d: 0.4, delai: 0.3 })),
+          S("po"), BL(["bc", "br"]),
+          B("x2", [0.2, 7.7], "attaque", { d: 0.2 }), B("x2", [-2.6, 7.0], "bidouille", { sol: true }), PT([-2.6, 7.0], "Contre !")
+        ]);
+        s.chapitre("3 · Ça tourne");
+        s.etape("Attaquants au bloc, bloqueurs à l'attaque", "Après leur attaque, le R4 et le pointu passent côté bloc ; le R4 qui a bloqué passe côté attaque. Les joueurs en attente prennent les places libres.", [
+          X("x2"),
+          P(
+            [M("r4", [0.4, 0.0], { d: 0.6 }), M("r4", [5.8, 1.0], { d: 1.0 })],
+            [M("po", [0.4, 8.8], { d: 0.6, delai: 0.2 }), M("po", [5.8, 8.0], { d: 1.0 })],
+            [W(0.8), M("br", [1.6, 7.75], { d: 0.3 }), M("br", [1.6, -0.7], { d: 1.4 }), M("br", [-0.3, -0.8], { d: 0.4 }), M("br", [-4.2, -0.9], { d: 0.8 })],
+            M("r4w", [-3.6, 1.0], { d: 0.6 }),
+            M("bpo", [-3.4, 8.2], { d: 0.7, delai: 0.6 }),
+            M("bc", [0.8, 4.5], { d: 0.6 }),
+            M("bw0", [0.8, 1.7], { d: 1.0, delai: 0.9 }),
+            M("bw3", [0.8, 7.3], { d: 1.0, delai: 1.2 })
+          )
+        ]);
+        s.etape("Et ça repart", "Nouveau R4 face à de nouveaux bloqueurs. Tant qu'il y a des ballons dans le caddie, on continue. On compte attaques gagnées et contres.", [
+          A("x3", "co"), W(0.3), B("x3", "l", "relance"), B("x3", "p", "recep"),
+          P(M("r4w", [-0.9, 1.35], { d: 0.95 }), B("x3", "r4w", "passe"), M("bc", [0.8, 2.6], { d: 0.8, delai: 0.25 }), M("bw0", [0.8, 1.3], { d: 0.4, delai: 0.3 })),
+          S("r4w"), BL(["bw0", "bc"]),
+          B("x3", [0.2, 1.4], "attaque", { d: 0.2 }), B("x3", [-2.4, 2.2], "bidouille", { sol: true }), PT([-2.4, 2.2], "Contre !")
+        ]);
+      }
+    }, o.bloc);
+  }
+
+  /* ---------- Chauffe de match à l'attaque (09/12, 11/12) : un passeur de chaque côté, 4 / centre puis 2 / centre.
+     varier : le libéro varie sa relance (haute, basse, décalée). ---------- */
+  function chauffeMatch(o) {
+    o = o || {};
+    return Object.assign({
+      id: "chauffe-match",
+      n: "Exo",
+      titre: "Chauffe de match à l'attaque",
+      dispositif: "un passeur de chaque côté.",
+      scene: function (s) {
+        const A4 = [-3.6, 1.0], A4B = [-5.0, 0.1], CE = [-2.8, 4.3], CEB = [-4.4, 3.2], A2 = [-3.4, 8.2], A2B = [-4.8, 9.2], A2C = [-6.2, 9.8];
+        const cotes = ["A", "B"].map((c, k) => {
+          const q = camp(c), pre = k ? "b" : "a", eq = k ? "b" : "a";
+          const pt = (p) => q(p[0], p[1]);
+          const j = (n, p, t, opt) => { s.j(pre + n, pt(p), t, eq, opt); return pre + n; };
+          const E = {
+            pt: pt, pre: pre,
+            p: j("p", REP.passeur, "P"), l: j("l", [-7.2, 4.5], "L", { lib: true }),
+            r1: j("r1", A4, "R4"), r2: j("r2", A4B, "R4"), c1: j("c1", CE, "C"), c2: j("c2", CEB, "C"), po: j("po", A2, "Po")
+          };
+          s.ballon(pre + "x1", E.r1).ballon(pre + "x2", E.c1);
+          [3, 4, 5, 6, 7].forEach((n) => s.ballon(pre + "x" + n, null));
+          return E;
+        });
+        cotes.forEach((E) => { const p = E.pt([-8.6, 4.5]); s.caddie(p[0], p[1]); });
+        const deux = (f) => P.apply(null, cotes.map(f));
+        // Passe à un attaquant lancé, puis frappe dans le terrain d'en face (les deux camps en même temps).
+        const frappe = (b, qui, ou, sol, type) => [
+          deux((E) => P(M(E[qui], E.pt(ou), { d: 0.95 }), B(E.pre + b, E[qui], "passe", type))),
+          deux((E) => S(E[qui])),
+          deux((E) => B(E.pre + b, E.pt(sol), "attaque", { sol: true }))
+        ];
+
+        s.etape("Mise en place", "Un passeur de chaque côté. Les deux camps travaillent en même temps, un ballon par attaquant.", [W(0.6)]);
+        s.chapitre("Étape 1 · 4 / centre");
+        s.etape("Attaque en 4", "Chacun donne son ballon au passeur, prend son élan et attaque en 4.", [
+          deux((E) => B(E.pre + "x1", E.p, "relance")), frappe("x1", "r1", REP.att4, [6.6, 6.2])
+        ]);
+        s.etape("Attaque au centre", "Le central enchaîne : passe au centre. L'attaquant en 4 retourne dans sa file.", [
+          deux((E) => X(E.pre + "x1")),
+          P(
+            deux((E) => [M(E.r1, E.pt([-2.4, -0.5]), { d: 0.7 }), M(E.r1, E.pt(A4B), { d: 0.8 })]),
+            deux((E) => M(E.r2, E.pt(A4), { d: 0.6, delai: 0.2 })),
+            [deux((E) => B(E.pre + "x2", E.p, "relance")), frappe("x2", "c1", [-0.85, 4.3], [6.2, 2.4], { d: 1.02 })]
+          )
+        ]);
+        s.etape("On alterne pendant 4 minutes", "Une passe en 4, une passe au centre : le passeur et l'attaquant s'ajustent avant l'opposition.", [
+          deux((E) => X(E.pre + "x2")),
+          P(
+            deux((E) => [M(E.c1, E.pt([-2.2, 2.6]), { d: 0.6 }), M(E.c1, E.pt(CEB), { d: 0.7 })]),
+            deux((E) => M(E.c2, E.pt(CE), { d: 0.6, delai: 0.2 })),
+            [deux((E) => A(E.pre + "x3", E.r2)), W(0.3), deux((E) => B(E.pre + "x3", E.p, "relance")), frappe("x3", "r2", REP.att4, [7.6, 1.2])]
+          )
+        ]);
+        s.chapitre("Étape 2 · 2 / centre");
+        s.etape("On passe en 2", "Les attaquants de 4 changent d'aile. Le libéro prend les ballons : c'est lui qui relance.", [
+          deux((E) => X(E.pre + "x3")),
+          deux((E) => P(
+            [M(E.r2, E.pt([-3.2, 2.6]), { d: 0.6 }), M(E.r2, E.pt([-4.9, 6.6]), { d: 1.0 }), M(E.r2, E.pt(A2C), { d: 0.9 })],
+            [M(E.r1, E.pt([-5.8, 4.2]), { d: 1.0 }), M(E.r1, E.pt(A2B), { d: 1.2 })]
+          )),
+          deux((E) => A(E.pre + "x4", E.l))
+        ]);
+        s.etape("Attaque en 2 après relance", "Relance du libéro sur le passeur, passe en 2.", [
+          deux((E) => B(E.pre + "x4", E.p, "relance")), frappe("x4", "po", REP.att2, [6.8, 2.6])
+        ]);
+        s.etape("Attaque au centre après relance", o.varier ? "Le libéro varie sa relance : ici plus basse et plus rapide. Passe au centre." : "Même départ, passe au centre : on alterne 2 et centre.", [
+          deux((E) => X(E.pre + "x4")),
+          P(
+            deux((E) => [M(E.po, E.pt([-2.4, 9.8]), { d: 0.7 }), M(E.po, E.pt([-7.6, 9.9]), { d: 1.3 })]),
+            [deux((E) => A(E.pre + "x5", E.l)), W(0.3), deux((E) => B(E.pre + "x5", E.p, "relance", o.varier ? { h: 0.55, d: 0.9 } : null)), frappe("x5", "c2", [-0.85, 4.3], [6.2, 6.6], { d: 1.02 })]
+          )
+        ]);
+        if (o.varier) {
+          s.etape("Relance décalée", "Relance haute et décalée : le passeur se déplace, l'attaquant s'ajuste comme en match.", [
+            deux((E) => X(E.pre + "x5")),
+            P(
+              deux((E) => [M(E.c2, E.pt([-2.2, 2.6]), { d: 0.6 }), M(E.c2, E.pt([-3.2, 1.6]), { d: 0.5 })]),
+              deux((E) => M(E.r1, E.pt(A2), { d: 0.6 })),
+              [deux((E) => A(E.pre + "x6", E.l)), W(0.6), deux((E) => P(M(E.p, E.pt([-2.4, 5.2]), { d: 0.9 }), B(E.pre + "x6", E.p, "relance", { h: 1.25 }))), frappe("x6", "r1", REP.att2, [7.4, 1.6])]
+            )
+          ]);
+        }
+      }
+    }, o.bloc);
+  }
+
+  /* ---------- Deux minutes de services libres (09/12, 11/12) : la moitié du groupe derrière chaque ligne de fond ---------- */
+  function servicesLibres(o) {
+    o = o || {};
+    const n = o.parCote || 7;
+    return Object.assign({
+      id: "services-libres",
+      n: "Exo",
+      titre: "Deux minutes de services libres",
+      dispositif: "tout le monde au service, de chaque côté.",
+      scene: function (s) {
+        s.zone("zB", { x0: 6.0, y0: 6.0, x1: 8.8, y1: 8.8 }, { label: "zone 5", on: false });
+        s.zone("zA", { x0: -8.8, y0: 6.0, x1: -6.0, y1: 8.8 }, { label: "zone 1", on: false });
+        for (let i = 0; i < n; i++) {
+          const y = 4.5 + (i - (n - 1) / 2) * 1.3;
+          ["a", "b"].forEach((e) => {
+            s.j(e + i, [e === "a" ? -10.2 : 10.2, y], "S", e);
+            s.ballon("x" + e + i, e + i);
+          });
+        }
+        const sert = (e, i, pt, delai, opt) => [W(delai), B("x" + e + i, pt, "service", Object.assign({ sol: true }, opt))];
+        s.etape("Mise en place", "Tout le monde au service, réparti derrière les deux lignes de fond.", [W(0.6)]);
+        s.etape("J'annonce ma zone", "Avant de servir, chacun annonce sa zone et se fixe un seuil de fautes, par exemple 2 sur 10.", [
+          D("a1", "Zone 5 !"), D("b1", "Zone 1 !"), Z("zB"), Z("zA"), W(1.4)
+        ]);
+        s.etape("Services dans la zone", "Chacun sert à son rythme, dans la zone annoncée.", [
+          P(sert("a", 1, [7.0, 7.4], 0), sert("b", 1, [-7.2, 7.0], 0.3), sert("a", 4, [7.8, 6.8], 0.7), sert("b", 4, [-6.8, 7.9], 1.0)),
+          PT([7.4, 7.2], "Dedans"), PT([-7.0, 7.4], "Dedans")
+        ]);
+        s.etape("Compter ses fautes", "Un ballon dans le filet ou dehors : une faute de plus. Au-delà du seuil, on baisse un peu le risque.", [
+          P(sert("a", 3, [-0.35, 5.0], 0), sert("b", 3, [-7.4, 6.6], 0.4), sert("b", 5, [-6.6, 7.2], 0.9)),
+          PT([-0.35, 5.0], "Faute : 1 sur 2")
+        ]);
+        s.etape("Deux minutes", "On enchaîne pendant deux minutes : agressif, mais sous son seuil de fautes.", [
+          P(sert("a", 0, [8.2, 7.9], 0), sert("b", 2, [-8.0, 6.8], 0.3), sert("a", 2, [6.6, 6.6], 0.6), sert("b", 0, [-8.2, 8.2], 0.9), sert("a", 5, [7.2, 8.2], 1.2))
+        ]);
+      }
+    }, o.bloc);
+  }
+
   N3M.exos = { REP: REP, PLACES: PLACES, equipe: equipe, passeEtSuit: passeEtSuit, passeEtSuitCarre: passeEtSuitCarre, jeuManchette: jeuManchette, troisContreSix: troisContreSix,
-    circuitTransition: circuitTransition, continuite3m: continuite3m, gammePasseBloc: gammePasseBloc, attaqueDefense: attaqueDefense, ballons: ballons
+    circuitTransition: circuitTransition, continuite3m: continuite3m, gammePasseBloc: gammePasseBloc, attaqueDefense: attaqueDefense, ballons: ballons,
+    chauffeBloc: chauffeBloc, chauffeMatch: chauffeMatch, servicesLibres: servicesLibres
   };
 })();

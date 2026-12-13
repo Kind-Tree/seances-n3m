@@ -141,6 +141,25 @@
       "2026-12-02-exo4": ["opposition"],
       "2026-12-02-exo4-ballons": ["opposition", "systeme"],
 
+      "2026-12-04-manchette": ["echauffement"],
+      "2026-12-04-exo1": ["attaque", "defense"],
+      "2026-12-04-exo2": ["service", "attaque"],
+      "2026-12-04-exo3": ["attaque", "bloc"],
+      "2026-12-04-exo4": ["opposition", "systeme"],
+
+      "2026-12-09-echauffement": ["echauffement"],
+      "2026-12-09-exo1": ["service", "attaque"],
+      "2026-12-09-exo2": ["attaque"],
+      "2026-12-09-exo3": ["service"],
+      "2026-12-09-exo4": ["opposition"],
+
+      "2026-12-11-manchette": ["echauffement"],
+      "2026-12-11-exo1": ["defense", "passe"],
+      "2026-12-11-exo2": ["attaque"],
+      "2026-12-11-exo3": ["service"],
+      "2026-12-11-exo4-phase1": ["opposition", "defense"],
+      "2026-12-11-exo4-phase2": ["opposition", "systeme"],
+
       "reception-p1": ["systeme", "service"],
       "reception-p6": ["systeme", "service"],
       "reception-p5": ["systeme", "service"],
